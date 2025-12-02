@@ -1,19 +1,21 @@
-var hack_active = false;
+export var keypad_hack_active = false;
 const sfx_beep = new Audio('sfx/beep.wav')
 const sfx_alert = new Audio('sfx/alert.wav')
 const sfx_fail = new Audio('sfx/fail.wav')
 const sfx_success = new Audio('sfx/success.wav')
 const screen = document.querySelector("#screen")
+const bar_container = document.querySelector("#timer")
 const bar = document.querySelector("#bar")
 const buttons = document.querySelectorAll('.button')
 var code
 var success = ""
-
-
+const start_screen = document.querySelector("#start-screen")
+const start_button = document.querySelector("#start-btn")
+var root = document.querySelector(':root');
 
 const sleep = (milliseconds) => {
     return new Promise(resolve => setTimeout(resolve, milliseconds))
-  }
+}
 
 const generateCode = (digits) => {
     let newcode = []
@@ -26,25 +28,21 @@ const generateCode = (digits) => {
     return newcode
 } 
 
-const resetHack = () => {
+export const resetKeypadHack = () => {
     let container = document.querySelector(".container")
     container.classList.add('hidden')
     screen.style.color = "white"
-    bar.style.width = "0%"
+    bar.style.width = "100%"
     input_counter = 0
-
-    fetch(`https://${GetParentResourceName()}/reset`, {
-        method: "POST",
-        headers: {'Content-Type': 'application/json'}, 
-        body: JSON.stringify({success: success})
-    }).then(res => {
-    });
     success = "" 
-    hack_active = false
+    start_screen.classList.remove("hidden")
+    start_button.classList.add("btn-active")
+    start_button.classList.add("btn-hover")
 }
 
-const failHack = async () => {
-    for (i = 0; i < buttons.length; i++) {
+export const failKeypadHack = async () => {
+    keypad_hack_active = false
+    for (let i = 0; i < buttons.length; i++) {
         buttons[i].classList.remove('button-hover')
         buttons[i].classList.remove('btn-active')
         buttons[i].removeEventListener("click", buttonPress)
@@ -53,12 +51,15 @@ const failHack = async () => {
     success = "false"
     screen.style.color = "red"
     screen.textContent = "FAIL"
+    bar.style["transition"] = "width 0s linear"
+    bar_container.classList.add('hidden')
     await sleep(1000)
-    resetHack()
+    resetKeypadHack()
 }
 
 const succeedHack = async () => {
-    for (i = 0; i < buttons.length; i++) {
+    keypad_hack_active = false
+    for (let i = 0; i < buttons.length; i++) {
         buttons[i].classList.remove('button-hover')
         buttons[i].classList.remove('btn-active')
         buttons[i].removeEventListener("click", buttonPress)
@@ -67,14 +68,16 @@ const succeedHack = async () => {
     success = "true"
     screen.style.color = "green"
     screen.textContent = "SUCCESS"
+    bar.style["transition"] = "width 0s linear"
+    bar_container.classList.add('hidden')
     await sleep(1000)
-    resetHack()
+    resetKeypadHack()
 }
 
 let input_counter = 0
 const checkInput = (input) => {
     if (parseInt(input) != code[input_counter]) {
-        failHack()
+        failKeypadHack()
         return
     }
     input_counter ++
@@ -90,21 +93,22 @@ function buttonPress() {
 }
 
 const startTimer = async (seconds) => {
+    bar_container.classList.remove('hidden')
     bar.style.width = "100%"
+    bar.style["transition"] = "width " + seconds + "s linear"
+    await sleep(5)
+    bar.style.width = "0%"
     for (let i = seconds; i > 0; i--) {
-        if (hack_active === false) { break }
-        let num = (i / seconds) * 100
-        bar.style.width = num.toString() + "%"
+        if (keypad_hack_active === false) { break }
         await sleep(1000)
     }
-    bar.style.width = "0%"
-    if (success === "true" && hack_active === true) {
+    if (success === "true" && keypad_hack_active === true) {
         return
     }
-    if (hack_active === true) { failHack() }
+    if (keypad_hack_active === true) { failKeypadHack() }
 }
 
-const startHack = async (digits, time) => {
+export const startKeypadHack = async (digits, time) => {
     code = generateCode(digits)
     let container = document.querySelector(".container")
     container.classList.remove('hidden')
@@ -122,34 +126,11 @@ const startHack = async (digits, time) => {
         button.classList.remove('btn-highlight')
     }
     screen.textContent = ""
-    for (i = 0; i < buttons.length; i++) {
+    for (let i = 0; i < buttons.length; i++) {
         buttons[i].classList.add('button-hover')
         buttons[i].classList.add('btn-active')
         buttons[i].addEventListener("click", buttonPress)
     }
-    hack_active = true
+    keypad_hack_active = true
     startTimer(time)
 }
-
-window.addEventListener('message', (event) => {
-    let data = event.data
-    if (data.type === 'vhack-start') {
-        startHack(parseInt(data.digits), parseInt(data.time))
-    }
-    if (data.type === 'vhack-reset') {
-        resetHack()
-    }
-});
-
-
-document.addEventListener("keydown", function(ev) {
-    let key_pressed = ev.key;
-    let valid_keys = ['Escape'];
-    if (hack_active && valid_keys.includes(key_pressed)) {
-        switch (key_pressed) {
-            case 'Escape':
-                failHack()
-                break;
-        }
-    }
-});

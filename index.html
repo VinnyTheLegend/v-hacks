@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <link href='https://fonts.googleapis.com/css?family=Orbitron' rel='stylesheet' type='text/css'>
+    <title>Document</title>
+</head>
+<body>
+    <div class="container hidden">
+        <div class="display">
+            <div id="screen">99999999</div>
+            <div id="timer" class="">
+                <div id="bar"></div>
+            </div>
+        </div>
+        <div class="keypad">
+            <div class="button" id="btn7">7</div>
+            <div class="button" id="btn8">8</div>
+            <div class="button" id="btn9">9</div>
+            <div class="button" id="btn4">4</div>
+            <div class="button" id="btn5">5</div>
+            <div class="button" id="btn6">6</div>
+            <div class="button" id="btn1">1</div>
+            <div class="button" id="btn2">2</div>
+            <div class="button" id="btn3">3</div>
+            <div class="button" id="btn0">0</div>
+        </div>
+    </div>
+    <div class="counter-container hidden">
+        <div class="display">
+            <div id="counter-title">SEQUENCE OVERRIDE</div>
+            <div id="counter-timer"><div id="counter-bar"></div></div>
+        </div>
+        <div class="counter-keypad"></div>
+    </div>
+    <div id="start-screen" class="">
+        <span class="switch-label">Counting</span>
+        <label class="switch">
+            <input type="checkbox">
+            <span class="slider round"></span>
+        </label>
+        <span class="switch-label">Keypad</span>
+        <form action="" onsubmit="return false;">
+            <label for="digits"></label>
+            <input type="text" id="digits" value="DIGITS" onfocus="this.value=''">
+            <label for="seconds"></label>
+            <input type="text" id="seconds" value="SECONDS" onfocus="this.value=''">
+            <div style="display: flex; align-items: center; justify-content: center;"><button id="start-btn" class="button btn-active button-hover startscreen-btn">START</button></div>
+        </form>
+    </div>
+</body>
+<script type="module" src="js/keypad.js"></script>
+<script type="module" src="js/counting.js"></script>
+<script type="module" src="js/start.js"></script>
+</html>
